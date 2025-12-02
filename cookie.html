@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Obtener Cookie</title>
+</head>
+<body>
+
+<h2>Cookie obtenida:</h2>
+<pre id="resultado"></pre>
+
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm";
+
+// Conexión a Supabase con tu ANON KEY
+const supabase = createClient(
+  "https://liotymszbqwihqmzdvrro.supabase.co",
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imxpb3R5bXpicXdpaHFtemR2cnJvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDU1MTA5ODksImV4cCI6MjA2MTA4Njk4OX0.GWS4JK8ltkQs0n8kTEwrYYcMN5F7OZwLg2Odt_SIO0k"
+);
+
+async function obtenerYEliminarCookie() {
+
+  // 1. Obtener UNA cookie (la primera)
+  const { data, error } = await supabase
+    .from("Jeff")   // Tu tabla
+    .select("*")
+    .limit(1);
+
+  if (error) {
+    document.getElementById("resultado").textContent =
+      "Error obteniendo cookie: " + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    document.getElementById("resultado").textContent =
+      "No hay cookies disponibles.";
+    return;
+  }
+
+  const cookie = data[0];
+
+  // 2. Borrar la cookie que se obtuvo
+  const { error: deleteError } = await supabase
+    .from("Jeff")
+    .delete()
+    .eq("id", cookie.id);
+
+  if (deleteError) {
+    document.getElementById("resultado").textContent =
+      "Error eliminando cookie: " + deleteError.message;
+    return;
+  }
+
+  // 3. Mostrar la cookie
+  document.getElementById("resultado").textContent =
+    JSON.stringify(cookie, null, 2);
+}
+
+// Ejecutar automáticamente
+obtenerYEliminarCookie();
+</script>
+
+</body>
+</html>
